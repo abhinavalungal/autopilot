@@ -1,5 +1,46 @@
 // ========================================================================
-//   MARITIME REPORT AUTOPILOT — v8.0.4
+//   MARITIME REPORT AUTOPILOT — v8.0.6
+//
+//   [1] AIS-DISTANCE WARNING MISREAD — classifyAISDistanceWarning() took the
+//       "10%" in the message as the AIS distance (a 40 NM gap became a 320 NM
+//       lockout), and returned the bare string 'warn' for text it could not
+//       parse, which the approval step read as a lockout and crashed on.
+//   [2] NOTHING IS SKIPPED OR WAVED THROUGH — a halt that did not clear after
+//       2 re-checks, and a report stuck after 4 retries, used to be skipped on
+//       Autopilot's own authority; an AIS-distance warning (30–50 NM) was logged
+//       and approved. Autopilot now pauses on the report, shows the issue, and
+//       goes on only after "Re-check now", an explicit "Skip report", or the
+//       user's confirmation ("Confirm … is correct").
+//   [3] "BUNKERS ROB — SECTION NOT FOUND" ON THE FIRST PASS — the grid can draw
+//       after the rest of the form has gone quiet; the first pass read it too
+//       early and Re-check, run later, found it. Validation now waits for the
+//       grid's rows (BUNKER_GRID_TIMEOUT_MS) before calling the section missing.
+//   [4] FALSE "REPORT LIST NOT FOUND" — the wait for the list was 2.5 s, shorter
+//       than a list that is still drawing (or re-drawing after an approval).
+//       It is now REPORT_LIST_TIMEOUT_MS; the error stays for a list that never comes.
+//   [5] STEAMING HOURS OF 0 — checked against the one-back report instead of
+//       being accepted (In Port) or auto-"corrected" (At Sea). The basis is shown;
+//       a value is suggested only when the reports support it; the user confirms
+//       0 or applies the suggestion — nothing is replaced silently.
+//
+// ========================================================================
+//   v8.0.5 notes (still accurate)
+//
+//   [1] "REPORT LIST NOT FOUND" ON A PAGE THAT HAS ONE — a card was only
+//       accepted when its innerText had the type, vessel and date on separate
+//       lines and it held no input. Cards whose text is one comma-separated
+//       line (wrapping only visually) or that carry a checkbox were rejected,
+//       so no card was found. Both are now read; the list is also searched in
+//       same-origin iframes, like the rest of the page scans.
+//   [2] DD-MM-YYYY CARD DATES — the date checks could not turn them into a
+//       timestamp and reported the report date/time as unreadable.
+//   [3] NO LOOP WITHOUT THE LIST — validating without the Report List failed
+//       every date check, and the correction pause re-ran them on each page
+//       change. Autopilot now waits briefly for the list and, if it is still
+//       missing, ends the run with the error instead of validating.
+//
+// ========================================================================
+//   v8.0.4 notes (still accurate)
 //
 //   [1] DUPLICATES NOT REJECTED — v8.0.3 rejected a copy only once another
 //       copy was approved; while the other copy was still pending it
@@ -171,7 +212,7 @@
 
 (function () {
 
-const VERSION = '8.0.4';
+const VERSION = '8.0.6';
 
 const CONFIG = {
     REQUIRE_BUNKER_DATA: true,
@@ -208,6 +249,11 @@ const CONFIG = {
     CONDITION_TIMEOUT_MS: 2500,
     // How long getAllContexts() may be reused before it is rebuilt.
     CONTEXT_CACHE_TTL_MS: 250,
+    // v8.0.6 [3][4]: the Bunker ROB grid and the Report List can draw several
+    // seconds after the form does. Wait this long for them before reporting
+    // them missing (the wait ends the instant they appear).
+    BUNKER_GRID_TIMEOUT_MS: 15000,
+    REPORT_LIST_TIMEOUT_MS: 15000,
 
     // v7.1.2: reporting period validity window (Validation Check #2)
     // v7.3.0: max interval raised 25 → 26 hrs per updated report-time-gap
@@ -574,6 +620,14 @@ window.__autopilotIssues = ReportIssues;
 // v8.0.1 [4]: every issue a report ever had (report key → { label, fields }),
 // so the summary can name what was corrected before approval.
 const IssueHistory = new Map();
+
+// v8.0.6 [2][5]: what the user has explicitly confirmed, as "<report key>|<issue id>".
+// A confirmation is the only way past a warning Autopilot cannot judge itself.
+const UserConfirmed = new Set();
+// `detail` ties a confirmation to the exact warning text, so a changed value is asked about again;
+// an unreadable report key never stores or honours one.
+const confirmKey = (key, id, detail = '') => `${key}|${id}|${detail}`;
+const isConfirmed = (id, detail) => !!ValidationPass.key && UserConfirmed.has(confirmKey(ValidationPass.key, id, detail));
 
 // v8.0.1 [4]: the previous report's position, captured on the first pass
 // over a report so a re-check starts dead reckoning from the same place.
@@ -1583,7 +1637,17 @@ function isCardUnchecked(card) {
 
 function extractCardSignature(card) {
     const raw = (card.innerText || '').trim();
-    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const dtPattern = /(\d{4}[-./]\d{2}[-./]\d{2}|\d{2}[-./]\d{2}[-./]\d{4})\s+(\d{2}:\d{2})(?::(\d{2}))?(?:[:\d]*)?\s*([+-]\d{2}:?\d{2})?/;
+    const dateAt = ls => ls.findIndex(l => dtPattern.test(l));
+    let lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    // v8.0.5 [1]: a card can render as ONE comma-separated line ("Noon Report
+    // V103, NAVI STAR, Voy 62026, SOREL, 2026-09-25 12:00 -04:00") that only
+    // wraps visually — innerText has no line breaks to split on. When the
+    // date is not on its own line after the type and vessel, split on commas.
+    if (dateAt(lines) < 2) {
+        const parts = raw.split(/[\n,]/).map(l => l.trim()).filter(Boolean);
+        if (dateAt(parts) >= 2) lines = parts;
+    }
 
     const reportType = lines[0] ? lines[0].replace(/[,.]$/, '').trim() : '';
     const vesselName = lines[1] ? lines[1].replace(/[,.]$/, '').trim().toUpperCase() : '';
@@ -1593,7 +1657,6 @@ function extractCardSignature(card) {
     let seconds = '';   // v8.0.4 [2]: kept apart so every other use of `time` stays HH:MM
     let utcOffset = '';
     let dateLineIndex = -1;
-    const dtPattern = /(\d{4}[-./]\d{2}[-./]\d{2}|\d{2}[-./]\d{2}[-./]\d{4})\s+(\d{2}:\d{2})(?::(\d{2}))?(?:[:\d]*)?\s*([+-]\d{2}:?\d{2})?/;
     for (let i = 0; i < lines.length; i++) {
         const m = lines[i].match(dtPattern);
         if (m) {
@@ -3011,13 +3074,17 @@ function locateBunkerRows() {
 function isReportListCard(card) {
     const sig = extractCardSignature(card);
     if (!sig.vesselName || !sig.date || !sig.time) return false;
-    const field = card.querySelector('input:not([type="hidden"]), select, textarea');
+    // v8.0.5 [1]: a checkbox/radio on a list card is a selection control, not
+    // a form field — counting it rejected every real card.
+    const field = card.querySelector('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea');
     return !(field && isElementVisible(field));
 }
 
 function getAllReportCards() {
-    const cards = Array.from(
-        document.querySelectorAll('.card, div[class*="card"], .report-item, li[class*="report"]')
+    // v8.0.5 [1]: every page context, like the rest of the page scans (the
+    // list can sit in a same-origin iframe).
+    const cards = queryAllContexts(
+        '.card, div[class*="card"], .report-item, li[class*="report"]'
     ).filter(card => {
         const text = card.innerText || '';
         return (
@@ -3088,7 +3155,10 @@ function findSelectedCard(sidebarCards) {
 function reportTimestamp(sig) {
     if (!sig || !sig.date || !sig.time) return NaN;
     const offset = sig.utcOffset || '+00:00';
-    return new Date(`${sig.date}T${sig.time}:00${offset}`).getTime();
+    // v8.0.5 [2]: cards may show DD-MM-YYYY, which Date cannot parse — every
+    // date check then reported the report date/time as unreadable.
+    const isoDate = sig.date.replace(/^(\d{2})-(\d{2})-(\d{4})$/, '$3-$2-$1');
+    return new Date(`${isoDate}T${sig.time}:00${offset}`).getTime();
 }
 
 // ---------------------------------------------------------------------------
@@ -4171,8 +4241,12 @@ function classifyAISDistanceWarning(msgLower) {
     if (!msgLower.includes('calculated ais distance') &&
         !msgLower.includes('ais distance')) return null;
 
-    const nums = msgLower.match(/[\d]+(?:\.\d+)?/g);
-    if (!nums || nums.length < 2) return 'warn'; // can't parse — treat as advisory
+    // v8.0.6 [1]: the text is "Observed distance (X NM) is more than Y% above calculated
+    // AIS distance (Z NM)" — Y% was read as Z (X=330, Z=290 gave a 320 NM "lockout").
+    const nums = msgLower.replace(/\d+(?:\.\d+)?\s*%/g, '').match(/[\d]+(?:\.\d+)?/g);
+    // v8.0.6 [1]: this used to return the bare string 'warn', which the caller read as a
+    // lockout and crashed on (`undefined.toFixed`) — can't parse: still needs the user.
+    if (!nums || nums.length < 2) return { verdict: 'warn', diffNM: null };
 
     const observed   = parseFloat(nums[0]);
     const calculated = parseFloat(nums[1]);
@@ -4686,6 +4760,44 @@ async function validateCurrentReport(crossReportData) {
     }
 }
 
+// v8.0.6 [5]: what the one-back report says about a reported 0 steaming hours.
+// verdict: 'consistent' (0 fits both reports), 'expected' (the whole gap between
+// the two reports should be steaming → `expected`), or 'unknown' (cannot tell).
+// `basis` always says why, so the user is never asked to trust an assumption.
+function assessZeroSteaming(crossReportData, reportType) {
+    const { sidebarCards, currentCard, currentSig: preSig } = crossReportData || {};
+    const cards  = sidebarCards || getAllReportCards();
+    const card   = currentCard || identifyCurrentCard(cards);
+    const curSig = preSig || (card ? extractCardSignature(card) : null);
+    const unknown = basis => ({ verdict: 'unknown', basis });
+
+    if (!card || !curSig || isNaN(reportTimestamp(curSig))) {
+        return unknown('This report\'s date/time could not be read from the Report List, so it cannot be compared with the one-back report.');
+    }
+    const prevCard = findOneReportBackCard(curSig, cards, card);
+    if (!prevCard) return unknown('No one-back report was found in the Report List.');
+
+    const prevSig = extractCardSignature(prevCard);
+    const label   = s => `${s.reportType} ${s.date} ${s.time} ${s.utcOffset || '+00:00'}`;
+    if (isNaN(reportTimestamp(prevSig))) return unknown(`The one-back report (${prevSig.reportType}) has no readable date/time.`);
+
+    const elapsed = (reportTimestamp(curSig) - reportTimestamp(prevSig)) / 36e5;
+    const span    = `${label(prevSig)} → ${label(curSig)} = ${elapsed.toFixed(2)} hrs`;
+    if (elapsed <= 0) return unknown(`The one-back report is not earlier than this report (${span}).`);
+
+    const prevInPort = /in port|arrival/i.test(prevSig.reportType); // after an Arrival the vessel is in port
+    if (reportType === 'In Port Report') {
+        return prevInPort
+            ? { verdict: 'consistent', basis: `Both this report and the one-back report are In Port reports (${span}), so 0 steaming hours fits a vessel that stayed in port.` }
+            : unknown(`This report is In Port but the one-back report is "${prevSig.reportType}" (${span}) — the vessel may have steamed for part of that time.`);
+    }
+    if (/in port|arrival|departure/i.test(prevSig.reportType) || elapsed > CONFIG.REPORT_INTERVAL_MAX_HOURS) {
+        return unknown(`The vessel is At Sea but the one-back report is "${prevSig.reportType}" (${span}) — only part of that time may have been steaming.`);
+    }
+    return { verdict: 'expected', expected: +elapsed.toFixed(2),
+        basis: `The vessel is At Sea and the one-back report is also at sea (${span}), so steaming should cover the whole period.` };
+}
+
 async function runValidationChecks(crossReportData) {
     // v8.0.1 [1]: the log is no longer wiped here — each report has its own
     // log section (see beginLogSection), so re-checks never erase history.
@@ -4879,6 +4991,31 @@ async function runValidationChecks(crossReportData) {
             scrollToIssueElement(steamingHoursInput, 'Steaming Hours value is not a valid number.');
             isValid = false;
             setStatus(`❌ Steaming hrs failed numeric check: ${hours}`, 'error');
+        } else if (hours === 0) {
+            // v8.0.6 [5]: 0 is neither accepted nor rejected on its own — it is checked
+            // against the one-back report, and the value is never changed here.
+            const zero = assessZeroSteaming(crossReportData, earlyContext.reportType);
+            if (isConfirmed('steaming-hours')) {
+                steamingHoursInput.style.cssText = FIELD_STYLES.SUCCESS_FULL;
+                setStatus('✅ Steaming Hours 0 hrs — confirmed by you.', 'success');
+            } else if (zero.verdict === 'consistent') {
+                steamingHoursInput.style.cssText = FIELD_STYLES.SUCCESS_FULL;
+                setStatus(`✅ Steaming Hours 0 hrs — ${zero.basis}`, 'success');
+            } else {
+                const suggest = zero.verdict === 'expected';
+                steamingIssue(`Steaming hours is 0 — ${zero.basis}`, {
+                    problem: 'Zero — please confirm',
+                    ...(suggest ? { expected: `${zero.expected} hrs`, fix: { value: zero.expected, label: `Update to ${zero.expected} hrs` } } : {}),
+                    reason: `${zero.basis} ` + (suggest
+                        ? `Suggested value: ${zero.expected} hrs. Confirm 0 only if the vessel really did not steam.`
+                        : 'Autopilot cannot work out the right value from these reports — check it, then correct it or confirm 0.'),
+                    confirm: { label: 'Confirm 0 hrs is correct' }
+                });
+                steamingHoursInput.style.cssText = FIELD_STYLES.ERROR_HEX_FULL;
+                scrollToIssueElement(steamingHoursInput, 'Steaming Hours is 0 — please review.');
+                isValid = false;
+                setStatus(`❌ Steaming Hours is 0 — ${zero.basis}`, 'error');
+            }
         } else if (earlyContext.reportType === 'In Port Report') {
             if (hours < 0 || hours > 25) {
                 steamingIssue(`Steaming hours (${hours}) outside allowed in-port range [0–25].`, {
@@ -4981,6 +5118,10 @@ async function runValidationChecks(crossReportData) {
     // ── 4. ROB VALIDATION — current report only ─────────────────────────────
     //   No navigation happens here.
     setStatus('Targeting isolated Bunker ROB grid for values and ADJ fields...', 'info');
+    // v8.0.6 [3]: the grid can draw after the rest of the form has gone quiet,
+    // so the first pass read it too early ("Section not found") while Re-check,
+    // run later, found it. Wait for its rows; a miss is genuine only after that.
+    await waitForCondition(() => locateBunkerRows().length > 0, CONFIG.BUNKER_GRID_TIMEOUT_MS);
     const currentBunkerCheck = scrapeBunkerSnapshot();
 
     // Diagnostic dump
@@ -5614,8 +5755,23 @@ async function approveReport() {
                     if (aisResult.verdict === 'ok') {
                         setStatus(`✅ AIS distance gap (${aisResult.diffNM.toFixed(1)} NM) within normal weather/current tolerance — bypassing.`, 'success');
                     } else if (aisResult.verdict === 'warn') {
-                        setStatus(`⚠️ AIS distance gap (${aisResult.diffNM.toFixed(1)} NM) is notable but under lockout threshold (${CONFIG.AIS_DIST_LOCKOUT_NM} NM) — proceeding with caution.`, 'warning');
-                        setStatus(`⚠️ Warning: "${msg}"`, 'warning');
+                        // v8.0.6 [2]: a warning is never waved through — it needs the user's confirmation.
+                        const gap = aisResult.diffNM === null ? 'an unreadable gap' : `${aisResult.diffNM.toFixed(1)} NM`;
+                        if (isConfirmed('ais-distance', msg)) {
+                            setStatus(`✅ AIS distance gap (${gap}) — confirmed by you, proceeding.`, 'success');
+                        } else {
+                            setStatus(`⚠️ AIS distance gap (${gap}) is notable (lockout above ${CONFIG.AIS_DIST_LOCKOUT_NM} NM) — pausing for your confirmation.`, 'warning');
+                            setStatus(`⚠️ Warning: "${msg}"`, 'warning');
+                            const od = scrapeObservedDistance();
+                            blockedMsgs.push({
+                                message: msg, id: 'ais-distance', field: 'Observed Distance', problem: 'AIS distance gap — please confirm',
+                                el: od ? od.input : null, current: od ? `${od.value} NM` : undefined,
+                                reason: `The observed distance differs from the AIS distance by ${gap} (checked against ${CONFIG.AIS_DIST_WARN_NM} NM; lockout above ${CONFIG.AIS_DIST_LOCKOUT_NM} NM). ` +
+                                    'Verify the distance — correct it, or confirm it is right.',
+                                confirm: { label: 'Confirm distance is correct', detail: msg }
+                            });
+                            proceedBlocked = true;
+                        }
                     } else {
                         setStatus(`🛑 LOCKOUT: AIS distance gap (${aisResult.diffNM.toFixed(1)} NM) exceeds ${CONFIG.AIS_DIST_LOCKOUT_NM} NM threshold — halted. Please verify observed distance.`, 'error');
                         setStatus(`🛑 Warning text: "${msg}"`, 'error');
@@ -5796,7 +5952,7 @@ async function rejectReportAsDuplicate(comment) {
 function extractDateFromSig(sig) {
     // Return a Date object from a card signature, or null if unparseable
     if (!sig || !sig.date) return null;
-    const d = new Date(sig.date + 'T' + (sig.time || '00:00') + ':00' + (sig.utcOffset || '+00:00'));
+    const d = new Date(reportTimestamp({ ...sig, time: sig.time || '00:00' }));
     return isNaN(d.getTime()) ? null : d;
 }
 
@@ -6084,7 +6240,7 @@ async function advanceToNextReport(completedKey, options = {}) {
 }
 
 // Processes exactly one report and reports what should happen next.
-// Returns: 'continue' | 'retry' | 'halt' | 'complete'
+// Returns: 'continue' | 'retry' | 'halt' | 'complete' | 'no-list'
 async function processOneReport() {
     // v7.3.0: buffering/loading guard — pause and wait rather than erroring
     // out if the site is still loading before we look at the report state.
@@ -6105,14 +6261,20 @@ async function processOneReport() {
 
     // v8.0.2 [1]: say which report the Report List says is on screen, so a
     // misidentified report is visible instead of silently mis-validated.
+    // v8.0.5 [3]: never validate without the Report List — every date check
+    // fails, and the correction pause re-ran them on each page change, forever.
+    // Give the list a moment to render, then stop the run if it is still missing.
     if (!currentCard) {
+        // v8.0.6 [4]: 2.5 s was too short for a list that is still drawing (or
+        // re-drawing after an approval) — that ended the run as a false error.
+        if (await waitForCondition(() => getAllReportCards().length > 0, CONFIG.REPORT_LIST_TIMEOUT_MS)) return 'continue';
         setStatus('🛑 Report List not found — no report card with a vessel name and report date/time could be read. ' +
                   'Every date-based check needs the Report List.', 'error');
-    } else {
-        setStatus(`📋 Report List: ${sidebarCards.length} report(s) — validating ${describeSignature(currentSig)} ${currentSig.utcOffset || ''}`, 'info');
-        if (_currentCardMethod === 'fallback') {
-            setStatus('⚠️ No card in the Report List is marked as selected — assuming the first one. If that is not the report on screen, stop and select it.', 'warning');
-        }
+        return 'no-list';
+    }
+    setStatus(`📋 Report List: ${sidebarCards.length} report(s) — validating ${describeSignature(currentSig)} ${currentSig.utcOffset || ''}`, 'info');
+    if (_currentCardMethod === 'fallback') {
+        setStatus('⚠️ No card in the Report List is marked as selected — assuming the first one. If that is not the report on screen, stop and select it.', 'warning');
     }
 
     if (!ProcessingLedger.initialised) {
@@ -6274,15 +6436,45 @@ async function recoverFromHalt() {
         return 'continue'; // re-run processOneReport() on the same report
     }
 
-    // Exhausted automatic re-checks on this report. Record the error and move
-    // on rather than sitting halted forever.
+    // Exhausted automatic re-checks on this report. v8.0.6 [2]: no longer skipped
+    // silently — Autopilot waits here for the user (see pauseForUser()).
+    return pauseWithIssue(
+        `Report could not be cleared automatically after ${CONFIG.MAX_HALT_AUTO_RESUMES} re-checks (${reason})` +
+        (currentSig ? ` — ${describeSignature(currentSig)}` : '') + '.');
+}
+
+// v8.0.6 [2]: shows `message` as the open issue so the loop waits for the user.
+function pauseWithIssue(message) {
+    recordError(message, 'needs user');
+    setReportIssues([{
+        message, id: 'needs-user', field: 'Autopilot paused', problem: 'Needs your attention',
+        reason: `${message} Fix it on the page, then Re-check — or Skip report to record it as an error and move on.`
+    }]);
+    return 'pause';
+}
+
+// v8.0.6 [2]: Autopilot never skips a report on its own. It waits on the current
+// report until the user re-checks it or explicitly skips it.
+// Returns 'stopped' | 'again' (run the loop again) | 'complete' (skip ended the queue).
+async function pauseForUser() {
+    const choice = await awaitUserCorrection();
+    if (AutopilotState.userStopped || choice === 'stopped') return 'stopped';
+
+    AutopilotState.genuineHalt = false;
+    AutopilotState.haltReason  = '';
+    if (choice !== 'skip') return 'again';
+
+    const cards  = getAllReportCards();
+    const cur    = identifyCurrentCard(cards);
+    const curSig = cur ? extractCardSignature(cur) : null;
     const skipMsg =
-        `Report could not be cleared automatically after ${CONFIG.MAX_HALT_AUTO_RESUMES} ` +
-        `re-checks (${reason})` +
-        (currentSig ? ` — ${describeSignature(currentSig)}` : '') +
-        `. Recorded as an error and skipped so the run can continue.`;
-    return await skipReportWithError(skipMsg, key, 'auto-skip after halt',
-        'validation error could not be cleared automatically');
+        `Report skipped by the user with ${ReportIssues.list.length} unresolved issue(s)` +
+        (curSig ? ` — ${describeSignature(curSig)}` : '') +
+        `. Recorded as an error; the report was NOT approved.`;
+    const moved = await skipReportWithError(
+        skipMsg, cur ? cardKey(cur, cards) : '', 'skipped by user', 'skipped by the user with unresolved issues'
+    );
+    return moved === 'complete' ? 'complete' : 'again';
 }
 
 // v8.0.1 [2]: the error-skip path, shared by automatic recovery and the
@@ -6326,39 +6518,33 @@ async function runAutopilot() {
             // Respect a Stop that arrived while the step was running.
             if (AutopilotState.userStopped) break;
 
+            if (outcome === 'no-list') {
+                finishRun('⚠️ Run ended — the Report List could not be read, so nothing was validated or approved. See the error summary above.');
+                break;
+            }
+
             if (outcome === 'retry') {
                 AutopilotState.transientRetries++;
 
                 if (AutopilotState.transientRetries > CONFIG.MAX_TRANSIENT_RETRIES) {
-                    // v7.6.0 [4]: even a stuck report no longer parks the bot.
-                    // Record it as an error, skip it, and carry on.
-                    const cards = getAllReportCards();
-                    const cur   = identifyCurrentCard(cards);
+                    // v8.0.6 [2]: a stuck report is not skipped on its own any more —
+                    // Autopilot says so and waits for the user.
+                    const cur    = identifyCurrentCard(getAllReportCards());
                     const curSig = cur ? extractCardSignature(cur) : null;
-                    const curKey = cur ? cardKey(cur, cards) : '';
-                    const stuckMsg =
+                    setStatus('🛑 No progress on this report — Autopilot is pausing for you.', 'error');
+                    pauseWithIssue(
                         `No progress could be made on this report after ${CONFIG.MAX_TRANSIENT_RETRIES} ` +
-                        `automatic recovery attempts` +
-                        (curSig ? ` — ${describeSignature(curSig)}` : '') +
-                        `. Recorded as an error and skipped so the run can continue.`;
-                    setStatus(`🛑 ${stuckMsg}`, 'error');
-                    recordError(stuckMsg, 'auto-skip after retries');
-                    if (curKey) ledgerMark(curKey, 'error-skipped', 'no progress after repeated retries');
+                        `automatic recovery attempts` + (curSig ? ` — ${describeSignature(curSig)}` : '') + '.');
                     AutopilotState.transientRetries = 0;
 
-                    const moved = await advanceToNextReport(curKey, { preferNextUnchecked: true });
-                    if (moved === 'complete') {
+                    const paused = await pauseForUser();
+                    if (paused === 'stopped') break;
+                    if (paused === 'complete') {
                         reportLedgerReconciliation();
                         finishRun('🎉 Queue complete — run finished (some reports were skipped with errors, see summary).');
                         break;
                     }
-                    if (moved === 'retry') {
-                        // Genuinely nothing actionable — end the run cleanly.
-                        reportLedgerReconciliation();
-                        finishRun('⚠️ Run ended — no further progress possible. See the error summary above.');
-                        break;
-                    }
-                    continue; // 'continue' → next report
+                    continue; // the user re-checked, or skipped to the next report
                 }
 
                 setStatus(
@@ -6379,39 +6565,23 @@ async function runAutopilot() {
                 // v8.0.1 [2]: a data problem on the report is never approved
                 // and never auto-skipped — Autopilot waits for the user to
                 // correct it, then re-validates the same report.
-                if (ReportIssues.list.length > 0) {
-                    const choice = await awaitUserCorrection();
-                    if (AutopilotState.userStopped || choice === 'stopped') break;
-
-                    AutopilotState.genuineHalt = false;
-                    AutopilotState.haltReason  = '';
-
-                    if (choice === 'skip') {
-                        const cards  = getAllReportCards();
-                        const cur    = identifyCurrentCard(cards);
-                        const curSig = cur ? extractCardSignature(cur) : null;
-                        const skipMsg =
-                            `Report skipped by the user with ${ReportIssues.list.length} unresolved issue(s)` +
-                            (curSig ? ` — ${describeSignature(curSig)}` : '') +
-                            `. Recorded as an error; the report was NOT approved.`;
-                        const moved = await skipReportWithError(
-                            skipMsg, cur ? cardKey(cur, cards) : '', 'skipped by user', 'skipped by the user with unresolved issues'
-                        );
-                        if (moved === 'complete') {
-                            reportLedgerReconciliation();
-                            finishRun('🎉 Queue complete — run finished (some reports were skipped with errors, see summary).');
-                            break;
-                        }
-                    }
-                    // 'recheck' (or after a skip) → run the loop again.
-                    continue;
-                }
-
-                // v7.6.0 [4]: no issue list (e.g. a navigation problem) —
-                // recover automatically instead of parking.
-                const recovered = await recoverFromHalt();
+                // v7.6.0 [4]: no issue list (e.g. a navigation problem) — re-check
+                // the same report a couple of times; if that does not clear it,
+                // recoverFromHalt() returns 'pause' (v8.0.6 [2]) instead of skipping.
+                const recovered = ReportIssues.list.length > 0 ? 'pause' : await recoverFromHalt();
 
                 if (AutopilotState.userStopped) break;
+
+                if (recovered === 'pause') {
+                    const paused = await pauseForUser();
+                    if (paused === 'stopped') break;
+                    if (paused === 'complete') {
+                        reportLedgerReconciliation();
+                        finishRun('🎉 Queue complete — run finished (some reports were skipped with errors, see summary).');
+                        break;
+                    }
+                    continue; // 'again' → run the loop again.
+                }
 
                 if (recovered === 'complete') {
                     reportLedgerReconciliation();
@@ -7175,6 +7345,14 @@ async function applyIssueFix(issue) {
     scheduleRecheck(250);
 }
 
+// v8.0.6 [2][5]: the user says this warning is fine. Nothing on the page changes;
+// the report is re-checked and this one issue is no longer raised for it.
+function applyIssueConfirm(issue) {
+    if (ReportIssues.key) UserConfirmed.add(confirmKey(ReportIssues.key, issue.id, issue.confirm.detail));
+    setStatus(`✔️ ${issue.field}: confirmed by you as correct. Re-checking…`, 'success');
+    scheduleRecheck(250);
+}
+
 // Sets an input the way typing would, so Angular / PrimeNG pick the value up.
 function writeFieldValue(input, value) {
     const win = (input.ownerDocument && input.ownerDocument.defaultView) || window;
@@ -7250,6 +7428,12 @@ function renderIssues() {
             cur.fix.run ? 'Makes this change on the page, then re-checks the report' : 'Writes the expected value into the field, then re-checks the report');
         fixBtn.disabled = checking;
         actions.append(fixBtn);
+    }
+    if (cur.confirm) {
+        const okBtn = button(cur.confirm.label, 'b', () => applyIssueConfirm(cur),
+            'You have checked this and it is correct — Autopilot will continue past it');
+        okBtn.disabled = checking;
+        actions.append(okBtn);
     }
     if (cur.el || cur.loc) {
         actions.append(button('Go to field', 'b', goToIssueField, 'Scroll to this field and put the cursor in it'));
@@ -7384,6 +7568,8 @@ window.__autopilotTestHooks = {
     waitForFormSettled,
     resolveIssueElement,
     goToIssueField,
+    // v8.0.5
+    reportTimestamp,
     // v8.0.2
     isReportListCard,
     getAllReportCards,
