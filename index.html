@@ -274,29 +274,6 @@
             color: var(--amber);
         }
 
-        /* === SUCCESS TOAST === */
-        .toast {
-            position: fixed;
-            top: 24px; right: 24px;
-            background: rgba(13,36,69,0.95);
-            border: 1px solid rgba(46,204,113,0.4);
-            border-radius: 10px;
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            color: var(--white);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-            transform: translateY(-80px);
-            opacity: 0;
-            transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
-            z-index: 1000;
-            max-width: 360px;
-        }
-        .toast.show { transform: translateY(0); opacity: 1; }
-        .toast-dot { flex-shrink: 0; width: 8px; height: 8px; background: var(--lime); border-radius: 50%; box-shadow: 0 0 8px var(--lime); }
-
         /* === FOOTER === */
         .footer {
             margin-top: 24px;
@@ -310,441 +287,6 @@
             justify-content: center;
             gap: 12px;
         }
-        .admin-trigger-link {
-            background: none;
-            border: none;
-            color: rgba(143,163,184,0.25);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            cursor: pointer;
-            letter-spacing: 0.05em;
-            padding: 0;
-            transition: color 0.2s;
-        }
-        .admin-trigger-link:hover { color: rgba(143,163,184,0.7); }
-
-        /* ============================================================
-           ADMIN PANEL MODAL
-        ============================================================ */
-        .admin-overlay {
-            display: none;
-            position: fixed; inset: 0; z-index: 9000;
-            background: rgba(5, 10, 20, 0.85);
-            backdrop-filter: blur(6px);
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            animation: overlayFadeIn 0.2s ease;
-        }
-        .admin-overlay.open { display: flex; }
-        @keyframes overlayFadeIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
-
-        .admin-panel {
-            background: var(--ocean);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            width: 100%;
-            max-width: 560px;
-            max-height: 90vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 24px 80px rgba(0,0,0,0.6);
-            animation: panelSlideUp 0.25s cubic-bezier(0.34,1.56,0.64,1);
-        }
-        @keyframes panelSlideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to   { transform: translateY(0);    opacity: 1; }
-        }
-
-        .admin-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 24px 16px;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-        .admin-header-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .admin-header-icon {
-            width: 32px; height: 32px;
-            background: rgba(14,124,107,0.2);
-            border: 1px solid rgba(14,124,107,0.4);
-            border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 14px;
-        }
-        .admin-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--white);
-        }
-        .admin-subtitle {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10px;
-            color: var(--muted);
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-        .admin-close {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--muted);
-            width: 32px; height: 32px;
-            cursor: pointer;
-            font-size: 18px;
-            display: flex; align-items: center; justify-content: center;
-            transition: background 0.2s, color 0.2s;
-        }
-        .admin-close:hover { background: rgba(231,76,60,0.15); color: var(--red); border-color: rgba(231,76,60,0.3); }
-
-        .admin-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 24px;
-        }
-
-        /* === AUTH FORM === */
-        .admin-auth {
-            text-align: center;
-            padding: 8px 0;
-        }
-        .admin-auth-icon {
-            font-size: 40px;
-            margin-bottom: 16px;
-        }
-        .admin-auth h3 {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        .admin-auth p {
-            font-size: 13px;
-            color: var(--muted);
-            margin-bottom: 24px;
-        }
-
-        /* === FORM ELEMENTS === */
-        .admin-form-group {
-            margin-bottom: 16px;
-        }
-        .admin-form-group label {
-            display: block;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 6px;
-        }
-        .admin-input {
-            width: 100%;
-            background: rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 8px;
-            padding: 11px 14px;
-            color: var(--white);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .admin-input:focus { border-color: rgba(14,124,107,0.6); }
-        .admin-input::placeholder { color: rgba(143,163,184,0.4); }
-        .admin-textarea {
-            resize: vertical;
-            min-height: 80px;
-            line-height: 1.5;
-            font-size: 12px;
-        }
-
-        /* === BUTTONS === */
-        .admin-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            border-radius: 8px;
-            padding: 11px 20px;
-            font-size: 13px;
-            font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            cursor: pointer;
-            transition: all 0.15s;
-            border: none;
-        }
-        .admin-btn-primary {
-            background: linear-gradient(135deg, #0e7c6b, #2ecc71);
-            color: white;
-            width: 100%;
-            margin-top: 4px;
-            font-size: 14px;
-            padding: 13px 20px;
-        }
-        .admin-btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
-        .admin-btn-primary:active { transform: translateY(0); }
-        .admin-btn-outline {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: var(--white);
-        }
-        .admin-btn-outline:hover { background: rgba(255,255,255,0.08); }
-        .admin-btn-sm {
-            padding: 7px 12px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        /* === TABS === */
-        .admin-tabs {
-            display: flex;
-            gap: 4px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 10px;
-            padding: 4px;
-            margin-bottom: 20px;
-        }
-        .admin-tab {
-            flex: 1;
-            background: none;
-            border: none;
-            border-radius: 7px;
-            padding: 8px 4px;
-            font-size: 12px;
-            font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            color: var(--muted);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .admin-tab.active {
-            background: rgba(14,124,107,0.25);
-            color: var(--lime);
-            border: 1px solid rgba(14,124,107,0.3);
-        }
-        .admin-tab:hover:not(.active) { color: var(--white); }
-
-        /* === CURRENT VERSION CHIP === */
-        .admin-current-ver {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(0,0,0,0.2);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 16px;
-            margin-bottom: 20px;
-        }
-        .admin-label {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .admin-ver-pill {
-            background: rgba(14,124,107,0.2);
-            border: 1px solid rgba(14,124,107,0.4);
-            border-radius: 20px;
-            padding: 3px 12px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            color: var(--lime);
-            font-weight: 600;
-        }
-
-        /* === FILE UPLOAD ZONE === */
-        .upload-drop-zone {
-            border: 2px dashed rgba(14,124,107,0.3);
-            border-radius: 10px;
-            padding: 24px 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: rgba(14,124,107,0.04);
-        }
-        .upload-drop-zone:hover, .upload-drop-zone.dragging {
-            border-color: rgba(46,204,113,0.6);
-            background: rgba(14,124,107,0.1);
-        }
-        .upload-drop-zone.loaded {
-            border-color: rgba(46,204,113,0.5);
-            border-style: solid;
-            background: rgba(46,204,113,0.06);
-        }
-        .upload-icon { font-size: 28px; margin-bottom: 8px; }
-        .upload-filename {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            color: var(--white);
-            margin-bottom: 4px;
-        }
-        .upload-hint {
-            font-size: 11px;
-            color: rgba(143,163,184,0.5);
-        }
-
-        /* === DEPLOY BOX === */
-        .deploy-box {
-            background: rgba(46,204,113,0.06);
-            border: 1px solid rgba(46,204,113,0.2);
-            border-radius: 10px;
-            padding: 18px;
-            margin-top: 16px;
-        }
-        .deploy-title {
-            font-weight: 700;
-            font-size: 14px;
-            color: var(--lime);
-            margin-bottom: 8px;
-        }
-        .deploy-box p {
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.55;
-            margin-bottom: 12px;
-        }
-        .deploy-box p strong { color: var(--white); }
-        .deploy-steps {
-            padding-left: 18px;
-            margin-bottom: 14px;
-        }
-        .deploy-steps li {
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.7;
-        }
-        .deploy-steps li strong { color: var(--white); }
-        .deploy-steps code {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            background: rgba(255,255,255,0.07);
-            padding: 1px 6px;
-            border-radius: 4px;
-            color: var(--amber);
-        }
-
-        /* === VERSION HISTORY === */
-        .history-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border);
-        }
-        .history-row:last-child { border-bottom: none; }
-        .history-row-current .history-ver { color: var(--lime); }
-        .history-ver {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--muted);
-            flex-shrink: 0;
-            width: 44px;
-            padding-top: 2px;
-        }
-        .history-meta { flex: 1; }
-        .history-notes {
-            font-size: 13px;
-            color: var(--white);
-            line-height: 1.4;
-            margin-bottom: 4px;
-        }
-        .history-date {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10px;
-            color: rgba(143,163,184,0.5);
-        }
-        .history-badge {
-            flex-shrink: 0;
-            background: rgba(46,204,113,0.15);
-            border: 1px solid rgba(46,204,113,0.3);
-            border-radius: 20px;
-            padding: 2px 10px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 9px;
-            color: var(--lime);
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            margin-top: 3px;
-        }
-
-        /* === EXPORT/IMPORT TAB === */
-        .export-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-        .export-row .admin-btn { flex: 1; min-width: 140px; }
-        .admin-note {
-            background: rgba(245,166,35,0.06);
-            border: 1px solid rgba(245,166,35,0.2);
-            border-radius: 8px;
-            padding: 12px 14px;
-            font-size: 12px;
-            color: var(--muted);
-            line-height: 1.55;
-        }
-        .admin-note strong { color: var(--amber); }
-        .admin-note code {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            background: rgba(255,255,255,0.06);
-            padding: 1px 5px;
-            border-radius: 4px;
-            color: var(--amber);
-        }
-
-        /* === STATUS MESSAGES === */
-        .admin-error {
-            background: rgba(231,76,60,0.1);
-            border: 1px solid rgba(231,76,60,0.3);
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 12px;
-            color: #e57373;
-            margin-top: 10px;
-        }
-        .admin-success {
-            background: rgba(46,204,113,0.08);
-            border: 1px solid rgba(46,204,113,0.25);
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 12px;
-            color: var(--lime);
-        }
-        .admin-empty {
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-            padding: 32px 0;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .admin-desc {
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.6;
-            margin-bottom: 16px;
-        }
-
-        /* Keyboard shortcut hint */
-        .kbd-hint {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10px;
-            color: rgba(143,163,184,0.3);
-            margin-left: 4px;
-        }
-
         /* === TWO-TRACK LAYOUT === */
         .tracks-wrap {
             display: flex;
@@ -795,9 +337,158 @@
         .status-dot.off { background: #e05555; box-shadow: 0 0 6px #e05555; }
         .status-dot.pending { background: #8fa3b8; }
 
-        /* === ADMIN: KILL SWITCH PANEL === */
-        .kill-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padd
+        
+    </style>
+</head>
+<body>
+
+<!-- ============================================================
+     MAIN PAGE
+============================================================ -->
+<div class="page">
+    <div class="header">
+        <div class="badge">GeoEmissions · CII Intelligence</div>
+        <h1>Maritime Report<br><span>Autopilot Suite</span></h1>
+        <p class="subtitle">One-time browser setup. Two independent tools, loaded fresh from the server on every run — drag whichever ones you need.</p>
+    </div>
+
+    <div class="tracks-wrap">
+      <div class="tracks-row">
+
+        <!-- ================= EMISSION AUTOPILOT ================= -->
+        <div class="card">
+            <div class="version-bar">
+                <div>
+                    <span class="ver-label">🚢 Emission Autopilot · </span>
+                    <strong class="ver-dynamic-emission">checking…</strong>
+                </div>
+                <div class="ver-source-pill">
+                    <span class="status-dot pending" id="status-dot-emission"></span>
+                    <span id="status-label-emission">Checking…</span>
+                </div>
+            </div>
+
+            <div class="card-inner">
+                <div class="drag-zone">
+                    <div class="drag-hint">Drag to your bookmarks bar</div>
+                    <a id="autopilot-bookmarklet-emission" class="bookmarklet-btn" href="#">
+                        🚢 Emission Autopilot
+                    </a>
+                    <div class="drag-arrow">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 1v10M6 1L2 5M6 1l4 4" stroke="#8fa3b8" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        drag up to the bar at the top of your browser
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PERFORMANCE AUTOPILOT ================= -->
+        <div class="card">
+            <div class="version-bar">
+                <div>
+                    <span class="ver-label">⚡ Performance Autopilot · </span>
+                    <strong class="ver-dynamic-performance">checking…</strong>
+                </div>
+                <div class="ver-source-pill">
+                    <span class="status-dot pending" id="status-dot-performance"></span>
+                    <span id="status-label-performance">Checking…</span>
+                </div>
+            </div>
+
+            <div class="card-inner">
+                <div class="drag-zone">
+                    <div class="drag-hint">Drag to your bookmarks bar</div>
+                    <a id="autopilot-bookmarklet-performance" class="bookmarklet-btn" href="#">
+                        ⚡ Performance Autopilot
+                    </a>
+                    <div class="drag-arrow">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 1v10M6 1L2 5M6 1l4 4" stroke="#8fa3b8" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        drag up to the bar at the top of your browser
+                    </div>
+                </div>
+            </div>
+        </div>
+
+      </div>
+
+        <!-- ================= SHARED INSTALL STEPS ================= -->
+        <div class="install-steps-card">
+            <div class="install-steps-title">How to install (applies to either button above)</div>
+            <ol class="steps">
+                <li class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Show your bookmarks bar if hidden — press <code>Ctrl+Shift+B</code> (Windows) or <code>⌘+Shift+B</code> (Mac)</div>
+                </li>
+                <li class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-text"><strong>Drag</strong> the green button(s) above onto your bookmarks bar. You can install one or both — they run independently. Each click always loads the latest version live — nothing is stored in your browser.</div>
+                </li>
+                <li class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Open your <strong>maritime reporting panel</strong>, then click the bookmark for the workflow you're running. The matching autopilot control panel will appear in the bottom-left corner.</div>
+                </li>
+            </ol>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Setup once · Works on every visit · Always loads the latest script</span>
+    </div>
+</div>
+
+<script>
+(() => {
+    const SITE_BASE = new URL(".", window.location.href).href.replace(/\/$/, "");
+    const SCRIPT_URLS = {
+        emission: SITE_BASE + "/emission_autopilot.js",
+        performance: SITE_BASE + "/autopilot.js"
+    };
+    const TRACKS = ["emission", "performance"];
+
+    function buildBookmarklet(track) {
+        const scriptUrl = SCRIPT_URLS[track];
+        const stub = "(function(){var d=document,s=d.createElement('script');" +
+            "s.src=" + JSON.stringify(scriptUrl) + "+'?t='+Date.now();" +
+            "d.body.appendChild(s);})();";
+        return "javascript:" + encodeURIComponent(stub);
+    }
+
+    function wireBookmarklets() {
+        for (const track of TRACKS) {
+            const button = document.getElementById("autopilot-bookmarklet-" + track);
+            if (button) button.href = buildBookmarklet(track);
+        }
+    }
+
+    async function checkScript(track) {
+        const version = document.querySelector(".ver-dynamic-" + track);
+        const dot = document.getElementById("status-dot-" + track);
+        const label = document.getElementById("status-label-" + track);
+
+        try {
+            const response = await fetch(SCRIPT_URLS[track] + "?check=" + Date.now(), {
+                method: "HEAD",
+                cache: "no-store"
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            if (version) version.textContent = "Latest";
+            if (dot) dot.className = "status-dot on";
+            if (label) label.textContent = "Available";
+        } catch {
+            if (version) version.textContent = "Unavailable";
+            if (dot) dot.className = "status-dot off";
+            if (label) label.textContent = "Could not reach script";
+        }
+    }
+
+    wireBookmarklets();
+    TRACKS.forEach(checkScript);
+})();
+</script>
+</body>
+</html>
