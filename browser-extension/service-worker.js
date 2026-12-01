@@ -23,14 +23,14 @@ async function runEngine(track, tabId) {
     throw new Error("Open your GeoEmissions application first, then run Autopilot from that tab.");
   }
 
-  const response = await fetch(`${scriptUrl}?t=${Date.now()}`, {
+  const response = await fetch(scriptUrl + "?t=" + Date.now(), {
     cache: "no-store",
     redirect: "follow"
   });
-  if (!response.ok) throw new Error(`Could not download the latest engine (HTTP ${response.status}).`);
+  if (!response.ok) throw new Error("Could not download the latest engine (HTTP " + response.status + ").");
 
   const source = await response.text();
-  if (source.length < 1000 || !/injectControlPanel\\s*\\(\\s*\\)\\s*;?/.test(source)) {
+  if (source.length < 1000 || !/injectControlPanel\s*\(\s*\)\s*;?/.test(source)) {
     throw new Error("The CDN response did not look like a valid Autopilot engine. Try again after the repository update finishes.");
   }
 
