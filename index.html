@@ -353,87 +353,61 @@
     </div>
 
     <div class="tracks-wrap">
-      <div class="tracks-row">
-
-        <!-- ================= EMISSION AUTOPILOT ================= -->
-        <div class="card">
+        <div class="card" style="max-width:760px;">
             <div class="version-bar">
-                <div>
-                    <span class="ver-label">🚢 Emission Autopilot · </span>
-                    <strong class="ver-dynamic-emission">checking…</strong>
-                </div>
-                <div class="ver-source-pill">
-                    <span class="status-dot pending" id="status-dot-emission"></span>
-                    <span id="status-label-emission">Checking…</span>
-                </div>
+                <span>GeoEmissions · Autopilot Distribution</span>
+                <strong>Browser extension required</strong>
             </div>
-
             <div class="card-inner">
+                <div class="badge">CSP-compatible loader</div>
+                <h1 style="font-size:clamp(24px,4vw,34px); margin-bottom:12px;">Run the latest Autopilot</h1>
+                <p class="subtitle" style="max-width:620px; margin-bottom:24px;">
+                    GeoEmissions blocks bookmarklets that load JavaScript from external domains.
+                    Install the small browser extension once; it fetches the latest Autopilot engine
+                    from this repository each time you run it.
+                </p>
                 <div class="drag-zone">
-                    <div class="drag-hint">Drag to your bookmarks bar</div>
-                    <a id="autopilot-bookmarklet-emission" class="bookmarklet-btn" href="#">
-                        🚢 Emission Autopilot
+                    <div class="drag-hint">One-time browser setup</div>
+                    <a class="bookmarklet-btn"
+                       href="https://github.com/abhinavalungal/autopilot/archive/refs/heads/main.zip"
+                       target="_blank" rel="noopener noreferrer">
+                        ↓ Download Autopilot Extension Package
                     </a>
-                    <div class="drag-arrow">
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M6 1v10M6 1L2 5M6 1l4 4" stroke="#8fa3b8" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                        drag up to the bar at the top of your browser
-                    </div>
+                    <p class="drag-arrow">Extract the ZIP and load the <code>browser-extension</code> folder in Edge</p>
                 </div>
-            </div>
-        </div>
-
-        <!-- ================= PERFORMANCE AUTOPILOT ================= -->
-        <div class="card">
-            <div class="version-bar">
-                <div>
-                    <span class="ver-label">⚡ Performance Autopilot · </span>
-                    <strong class="ver-dynamic-performance">checking…</strong>
+                <div class="install-steps-card" style="max-width:100%; margin-top:0;">
+                    <div class="install-steps-title">Install in Microsoft Edge</div>
+                    <ol class="steps">
+                        <li class="step">
+                            <div class="step-num">1</div>
+                            <div class="step-text">Download and extract the package above.</div>
+                        </li>
+                        <li class="step">
+                            <div class="step-num">2</div>
+                            <div class="step-text">Open <code>edge://extensions</code>, enable <strong>Developer mode</strong>, then select <strong>Load unpacked</strong>.</div>
+                        </li>
+                        <li class="step">
+                            <div class="step-num">3</div>
+                            <div class="step-text">Choose the extracted <code>browser-extension</code> folder — the folder containing <code>manifest.json</code>.</div>
+                        </li>
+                        <li class="step">
+                            <div class="step-num">4</div>
+                            <div class="step-text">Open a GeoEmissions report, click the Extensions icon, open <strong>GeoEmissions Autopilot</strong>, and choose <strong>Emission Autopilot</strong>.</div>
+                        </li>
+                    </ol>
                 </div>
-                <div class="ver-source-pill">
-                    <span class="status-dot pending" id="status-dot-performance"></span>
-                    <span id="status-label-performance">Checking…</span>
-                </div>
-            </div>
-
-            <div class="card-inner">
-                <div class="drag-zone">
-                    <div class="drag-hint">Drag to your bookmarks bar</div>
-                    <a id="autopilot-bookmarklet-performance" class="bookmarklet-btn" href="#">
-                        ⚡ Performance Autopilot
+                <p class="admin-desc" style="margin-top:18px;">
+                    The extension is installed once per browser. Engine updates are downloaded automatically
+                    from this shared repository whenever you run Autopilot.
+                </p>
+                <p style="text-align:center; font-size:12px;">
+                    <a href="https://github.com/abhinavalungal/autopilot/tree/main/browser-extension"
+                       target="_blank" rel="noopener noreferrer" style="color:var(--lime);">
+                        View extension source and technical details
                     </a>
-                    <div class="drag-arrow">
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M6 1v10M6 1L2 5M6 1l4 4" stroke="#8fa3b8" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                        drag up to the bar at the top of your browser
-                    </div>
-                </div>
+                </p>
             </div>
         </div>
-
-      </div>
-
-        <!-- ================= SHARED INSTALL STEPS ================= -->
-        <div class="install-steps-card">
-            <div class="install-steps-title">How to install (applies to either button above)</div>
-            <ol class="steps">
-                <li class="step">
-                    <div class="step-num">1</div>
-                    <div class="step-text">Show your bookmarks bar if hidden — press <code>Ctrl+Shift+B</code> (Windows) or <code>⌘+Shift+B</code> (Mac)</div>
-                </li>
-                <li class="step">
-                    <div class="step-num">2</div>
-                    <div class="step-text"><strong>Drag</strong> the green button(s) above onto your bookmarks bar. You can install one or both — they run independently. Each click always loads the latest version live — nothing is stored in your browser.</div>
-                </li>
-                <li class="step">
-                    <div class="step-num">3</div>
-                    <div class="step-text">Open your <strong>maritime reporting panel</strong>, then click the bookmark for the workflow you're running. The matching autopilot control panel will appear in the bottom-left corner.</div>
-                </li>
-            </ol>
-        </div>
-
     </div>
 
     <div class="footer">
@@ -441,67 +415,6 @@
     </div>
 </div>
 
-<script>
-(() => {
-    // Load source through jsDelivr using fetch + eval. The host application
-    // blocks cross-origin <script src> elements, but its current CSP allows
-    // eval() via 'unsafe-eval'. This avoids creating a blocked script element.
-    const CDN_BASE = "https://cdn.jsdelivr.net/gh/abhinavalungal/autopilot@main";
-    const SCRIPT_URLS = {
-        emission: CDN_BASE + "/emission_autopilot.js",
-        performance: CDN_BASE + "/autopilot.js"
-    };
-    const TRACKS = ["emission", "performance"];
 
-    function buildBookmarklet(track) {
-        const scriptUrl = SCRIPT_URLS[track];
-        const stub = "(async function(){" +
-            "try{" +
-                "var url=" + JSON.stringify(scriptUrl) + "+'?t='+Date.now();" +
-                "var response=await fetch(url,{cache:'no-store'});" +
-                "if(!response.ok)throw new Error('HTTP '+response.status);" +
-                "var source=await response.text();" +
-                "if(!source.trim())throw new Error('Downloaded script is empty');" +
-                "(0,eval)(source);" +
-            "}catch(error){" +
-                "console.error('Autopilot loader failed:',error);" +
-                "alert('Autopilot could not load: '+(error&&error.message?error.message:String(error)));" +
-            "}" +
-        "})();";
-        return "javascript:" + encodeURIComponent(stub);
-    }
-
-    function wireBookmarklets() {
-        for (const track of TRACKS) {
-            const button = document.getElementById("autopilot-bookmarklet-" + track);
-            if (button) button.href = buildBookmarklet(track);
-        }
-    }
-
-    async function checkScript(track) {
-        const version = document.querySelector(".ver-dynamic-" + track);
-        const dot = document.getElementById("status-dot-" + track);
-        const label = document.getElementById("status-label-" + track);
-
-        try {
-            const response = await fetch(SCRIPT_URLS[track] + "?check=" + Date.now(), {
-                method: "HEAD",
-                cache: "no-store"
-            });
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            if (version) version.textContent = "Latest";
-            if (dot) dot.className = "status-dot on";
-            if (label) label.textContent = "Available";
-        } catch {
-            if (version) version.textContent = "Unavailable";
-            if (dot) dot.className = "status-dot off";
-            if (label) label.textContent = "Could not reach script";
-        }
-    }
-
-    wireBookmarklets();
-    TRACKS.forEach(checkScript);
-})();
-</script>
 </body>
 </html>
