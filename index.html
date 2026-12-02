@@ -349,72 +349,182 @@
     <div class="header">
         <div class="badge">GeoEmissions · CII Intelligence</div>
         <h1>Maritime Report<br><span>Autopilot Suite</span></h1>
-        <p class="subtitle">One-time browser setup. Two independent tools, loaded fresh from the server on every run — drag whichever ones you need.</p>
+        <p class="subtitle">One-time browser setup. Two independent tools — drag whichever ones you need. Each button contains the full script, so it runs even where the site blocks external scripts.</p>
     </div>
 
     <div class="tracks-wrap">
-        <div class="card" style="max-width:760px;">
+      <div class="tracks-row">
+
+        <!-- ================= EMISSION AUTOPILOT ================= -->
+        <div class="card">
             <div class="version-bar">
-                <span>GeoEmissions · Autopilot Distribution</span>
-                <strong>Browser extension required</strong>
+                <div>
+                    <span class="ver-label">🚢 Emission Autopilot · </span>
+                    <strong class="ver-dynamic-emission">checking…</strong>
+                </div>
+                <div class="ver-source-pill">
+                    <span class="status-dot pending" id="status-dot-emission"></span>
+                    <span id="status-label-emission">Checking…</span>
+                </div>
             </div>
+
             <div class="card-inner">
-                <div class="badge">CSP-compatible loader</div>
-                <h1 style="font-size:clamp(24px,4vw,34px); margin-bottom:12px;">Run the latest Autopilot</h1>
-                <p class="subtitle" style="max-width:620px; margin-bottom:24px;">
-                    GeoEmissions blocks bookmarklets that load JavaScript from external domains.
-                    Install the small browser extension once; it fetches the latest Autopilot engine
-                    from this repository each time you run it.
-                </p>
                 <div class="drag-zone">
-                    <div class="drag-hint">One-time browser setup</div>
-                    <a class="bookmarklet-btn"
-                       href="https://github.com/abhinavalungal/autopilot/archive/refs/heads/main.zip"
-                       target="_blank" rel="noopener noreferrer">
-                        ↓ Download Autopilot Extension Package
+                    <div class="drag-hint">Drag to your bookmarks bar</div>
+                    <a id="autopilot-bookmarklet-emission" class="bookmarklet-btn" href="#">
+                        🚢 Emission Autopilot
                     </a>
-                    <p class="drag-arrow">Extract the ZIP and load the <code>browser-extension</code> folder in Edge</p>
+                    <div class="drag-arrow">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 1v10M6 1L2 5M6 1l4 4" stroke="#8fa3b8" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        drag up to the bar at the top of your browser
+                    </div>
                 </div>
-                <div class="install-steps-card" style="max-width:100%; margin-top:0;">
-                    <div class="install-steps-title">Install in Microsoft Edge</div>
-                    <ol class="steps">
-                        <li class="step">
-                            <div class="step-num">1</div>
-                            <div class="step-text">Download and extract the package above.</div>
-                        </li>
-                        <li class="step">
-                            <div class="step-num">2</div>
-                            <div class="step-text">Open <code>edge://extensions</code>, enable <strong>Developer mode</strong>, then select <strong>Load unpacked</strong>.</div>
-                        </li>
-                        <li class="step">
-                            <div class="step-num">3</div>
-                            <div class="step-text">Choose the extracted <code>browser-extension</code> folder — the folder containing <code>manifest.json</code>.</div>
-                        </li>
-                        <li class="step">
-                            <div class="step-num">4</div>
-                            <div class="step-text">Open a GeoEmissions report, click the Extensions icon, open <strong>GeoEmissions Autopilot</strong>, and choose <strong>Emission Autopilot</strong>.</div>
-                        </li>
-                    </ol>
-                </div>
-                <p class="admin-desc" style="margin-top:18px;">
-                    The extension is installed once per browser. Engine updates are downloaded automatically
-                    from this shared repository whenever you run Autopilot.
-                </p>
-                <p style="text-align:center; font-size:12px;">
-                    <a href="https://github.com/abhinavalungal/autopilot/tree/main/browser-extension"
-                       target="_blank" rel="noopener noreferrer" style="color:var(--lime);">
-                        View extension source and technical details
-                    </a>
-                </p>
             </div>
         </div>
+
+        <!-- ================= PERFORMANCE AUTOPILOT ================= -->
+        <div class="card">
+            <div class="version-bar">
+                <div>
+                    <span class="ver-label">⚡ Performance Autopilot · </span>
+                    <strong class="ver-dynamic-performance">checking…</strong>
+                </div>
+                <div class="ver-source-pill">
+                    <span class="status-dot pending" id="status-dot-performance"></span>
+                    <span id="status-label-performance">Checking…</span>
+                </div>
+            </div>
+
+            <div class="card-inner">
+                <div class="drag-zone">
+                    <div class="drag-hint">Drag to your bookmarks bar</div>
+                    <a id="autopilot-bookmarklet-performance" class="bookmarklet-btn" href="#">
+                        ⚡ Performance Autopilot
+                    </a>
+                    <div class="drag-arrow">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 1v10M6 1L2 5M6 1l4 4" stroke="#8fa3b8" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        drag up to the bar at the top of your browser
+                    </div>
+                </div>
+            </div>
+        </div>
+
+      </div>
+
+        <!-- ================= SHARED INSTALL STEPS ================= -->
+        <div class="install-steps-card">
+            <div class="install-steps-title">How to install (applies to either button above)</div>
+            <ol class="steps">
+                <li class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Show your bookmarks bar if hidden — press <code>Ctrl+Shift+B</code> (Windows) or <code>⌘+Shift+B</code> (Mac)</div>
+                </li>
+                <li class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-text"><strong>Drag</strong> the green button(s) above onto your bookmarks bar. You can install one or both — they run independently. The bookmark stores the whole script, so it needs no download when you click it. <strong>When a new version is released, delete the old bookmark and drag the button again.</strong></div>
+                </li>
+                <li class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Open your <strong>maritime reporting panel</strong>, then click the bookmark for the workflow you're running. The matching autopilot control panel will appear in the bottom-left corner.</div>
+                </li>
+            </ol>
+        </div>
+
     </div>
 
     <div class="footer">
-        <span>Setup once · Works on every visit · Always loads the latest script</span>
+        <span>Setup once · Works on every visit · Re-drag after each update</span>
     </div>
 </div>
 
+<script>
+(() => {
+    // GeoEmissions' CSP blocks every way a bookmarklet could download code:
+    //   script-src  blocks <script src="https://cdn.jsdelivr.net/...">
+    //   connect-src ('self' powerbi forms-api) blocks fetch()/XHR to jsDelivr/GitHub
+    // A bookmarklet's own javascript: body is NOT subject to those directives, so
+    // the bookmarklet carries the whole engine inline and makes no network request.
+    // This page (no CSP restrictions) downloads the engine and builds that link.
+    const SOURCES = {
+        emission: ["./emission_autopilot.js", "https://cdn.jsdelivr.net/gh/abhinavalungal/autopilot@main/emission_autopilot.js"],
+        performance: ["./autopilot.js", "https://cdn.jsdelivr.net/gh/abhinavalungal/autopilot@main/autopilot.js"]
+    };
+    const TRACKS = ["emission", "performance"];
 
+    // Escape only what the URL parser would strip or mangle: "%" (decoded on run),
+    // tab/CR/LF (removed by the URL parser, which would break // comments and ASI),
+    // "#", and non-ASCII. Everything else stays literal to keep the link small.
+    function encodeForJavascriptUrl(source) {
+        return source.replace(/[%\t\r\n#]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u0080-￿]/g, encodeURIComponent);
+    }
+
+    function buildBookmarklet(source) {
+        // Leading "void 0;": a body starting with "//" (the engine's first line is a
+        // comment) would parse as javascript://host/..., so the code would never
+        // run as written. Trailing "void 0" keeps the browser from replacing the
+        // page with the script's completion value.
+        return "javascript:" + encodeForJavascriptUrl("void 0;\n" + source + "\n;void 0");
+    }
+
+    async function downloadSource(track) {
+        let lastError;
+        for (const url of SOURCES[track]) {
+            try {
+                const response = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+                if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
+                const source = await response.text();
+                if (!source.trim()) throw new Error("Empty script at " + url);
+                new Function(source); // syntax check only; not executed
+                return source;
+            } catch (error) {
+                lastError = error;
+            }
+        }
+        throw lastError;
+    }
+
+    async function wireTrack(track) {
+        const button = document.getElementById("autopilot-bookmarklet-" + track);
+        const version = document.querySelector(".ver-dynamic-" + track);
+        const dot = document.getElementById("status-dot-" + track);
+        const label = document.getElementById("status-label-" + track);
+        try {
+            const source = await downloadSource(track);
+            const match = source.match(/\bv(\d+\.\d+(?:\.\d+)?)\b/);
+            if (button) {
+                button.href = buildBookmarklet(source);
+                button.dataset.ready = "true";
+            }
+            if (version) version.textContent = match ? "v" + match[1] : "Latest";
+            if (dot) dot.className = "status-dot on";
+            if (label) label.textContent = "Ready · " + Math.round(source.length / 1024) + " KB built in";
+        } catch (error) {
+            console.error("Autopilot bookmarklet build failed:", error);
+            if (button) {
+                button.removeAttribute("href");
+                button.dataset.ready = "false";
+            }
+            if (version) version.textContent = "Unavailable";
+            if (dot) dot.className = "status-dot off";
+            if (label) label.textContent = "Could not download script";
+        }
+    }
+
+    // A plain click would run the engine on this installer page; the button is meant to be dragged.
+    for (const track of TRACKS) {
+        const button = document.getElementById("autopilot-bookmarklet-" + track);
+        if (button) button.addEventListener("click", (event) => {
+            event.preventDefault();
+            alert("Drag this button to your bookmarks bar, then click the bookmark on a GeoEmissions report page.");
+        });
+    }
+
+    TRACKS.forEach(wireTrack);
+})();
+</script>
 </body>
 </html>
