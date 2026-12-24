@@ -12,7 +12,7 @@ Ships send a report every day with their position, fuel and hours at sea, and ea
 
 I built it: the report checks, the control panel and the installer.
 
-**Skills shown:** JavaScript, data validation and data-quality rules, workflow and browser automation, GitHub Actions.
+**Skills used in this project:** JavaScript · Browser and workflow automation · Data validation and data-quality rules · Testing & Debugging (a mock report screen with 17 scenarios for the Emission tool) · GitHub Actions · Git / GitHub
 
 ## The problem
 
