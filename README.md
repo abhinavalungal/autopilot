@@ -14,7 +14,7 @@ I built it: the report checks, the control panel and the installer.
 
 ### Skills used in this project
 
-| Area | Skills and where they show |
+| Area | Skills and highlights |
 |---|---|
 | **Automation** | ![JavaScript](https://img.shields.io/badge/JavaScript-1f6feb?style=flat-square) ![Browser Automation](https://img.shields.io/badge/Browser_Automation-1f6feb?style=flat-square) ![Workflow Automation](https://img.shields.io/badge/Workflow_Automation-1f6feb?style=flat-square) ![Data Validation](https://img.shields.io/badge/Data_Validation-1f6feb?style=flat-square)<br>Checks and approves reports, and stops when a data-quality rule fails |
 | **Delivery** | ![Testing & Debugging](https://img.shields.io/badge/Testing_%26_Debugging-475569?style=flat-square) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-475569?style=flat-square) ![Git / GitHub](https://img.shields.io/badge/Git_%2F_GitHub-475569?style=flat-square)<br>17 mock scenarios for the Emission tool; a workflow refreshes the copy users load |
