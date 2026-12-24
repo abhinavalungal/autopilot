@@ -61,6 +61,13 @@ flowchart TD
     G --> A
 ```
 
+Under the hood:
+
+- **Works on the live page:** it reads the form and clicks the buttons through the DOM, inside the reporting platform.
+- **Waits for data, not a timer:** it watches the page for changes and waits until the form's values stop moving, because a form keeps filling in after it appears.
+- **Writes like a user:** corrections go through the browser's own input events, so the web app registers them.
+- **Always re-validates:** every correction runs all the checks again before anything is approved.
+
 ## Two tools
 
 - **Emission Autopilot:** everything described above.
