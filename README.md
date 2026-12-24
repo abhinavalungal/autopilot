@@ -1,6 +1,8 @@
 # Maritime Report Autopilot
 
-**Vessel reports checked and approved, automatically.** Autopilot works through the pending reports in GeoEmissions, checks each one, approves it when every check passes, and stops to show exactly what is wrong when one does not.
+**Vessel reports checked and approved, automatically.**
+
+Ships send a report every day with their position, fuel and hours at sea, and each one has to be checked before it is approved. Autopilot does that checking in the browser, inside the GeoEmissions reporting platform: it approves the clean reports and hands the rest back with the problem named.
 
 ![Autopilot checking and approving a noon report](docs/screens/autopilot-1-running.png)
 
@@ -8,7 +10,9 @@
 
 ## My role
 
-I built it: the report checks, the control panel and the bookmarklet installer.
+I built it: the report checks, the control panel and the installer.
+
+**Skills shown:** JavaScript, data validation and data-quality rules, workflow and browser automation, GitHub Actions.
 
 ## The problem
 
@@ -22,19 +26,19 @@ I built it: the report checks, the control panel and the bookmarklet installer.
 |---|---|
 | Finding the next report | Walks the Report List and passes over reports already approved or rejected |
 | Removing duplicates | Same report name, date and exact time: rejected with the comment "Duplicate Report" |
-| Checking fuel on board | Last ROB must equal ROB Start, nothing may be negative and the adjustment must be 0 |
+| Checking fuel on board | The opening fuel figure must match the last recorded one, nothing may be negative and no manual adjustment is allowed |
 | Checking the timeline | Each report must be later than the one before, by 1 to 26 hours |
 | Checking steaming hours | At sea, they must match the time elapsed since the previous report |
 | Checking events | Events need a type and an end time, a departure report must end with the shift to sea, and one event cannot appear in both an arrival and an at-sea report |
-| Checking position | Dead reckoning from the previous position flags a large gap |
+| Checking position | Estimates where the ship should be from its last position and flags a large gap |
 | Approving | Submits the report, handles the confirmation and checks that it turned approved |
 
-## It does not guess
+## You stay in control
 
 - Every problem on a report is listed at once and highlighted on the form, with a one-click fix where the right value is known.
 - It re-checks after each correction, and never skips a report on its own.
 - It will not validate without the Report List, and waits for the form to stop changing first.
-- At approval, a distance that differs from AIS by under 30 NM is accepted, 30 to 50 NM waits for your confirmation and more than 50 NM is blocked. Known harmless warnings are accepted; unrecognised ones stop the run.
+- At approval, the reported distance is compared with ship tracking (AIS): a gap under 30 nautical miles is accepted, 30 to 50 waits for your confirmation and more than 50 is blocked. Known harmless warnings are accepted; unrecognised ones stop the run.
 
 | Errors caught before approval | A warning held for confirmation |
 |---|---|
@@ -64,7 +68,7 @@ flowchart TD
 
 ## Install
 
-Open the [install page](https://abhinavalungal.github.io/autopilot/) and drag a button to your bookmarks bar. Then open your reports in GeoEmissions and click the bookmark. You need GeoEmissions access.
+Open the [install page](https://abhinavalungal.github.io/autopilot/) and drag a button to your bookmarks bar (a bookmarklet). Then open your reports in GeoEmissions and click it. You need GeoEmissions access.
 
 Each bookmark contains the whole tool, so it downloads nothing when you click it.
 
