@@ -1,6 +1,6 @@
-# Maritime Report Autopilot
+# Report Autopilot
 
-**Vessel reports checked and approved, automatically.**
+**Incoming reports checked and approved, automatically.**
 
 Ships send a report every day with their position, fuel and hours at sea, and each one has to be checked before it is approved. Autopilot does that checking in the browser, inside the GeoEmissions reporting platform: it approves the clean reports and hands the rest back with the problem named.
 
