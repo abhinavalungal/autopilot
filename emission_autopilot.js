@@ -1,5 +1,12 @@
 // ========================================================================
-//   MARITIME REPORT AUTOPILOT — v8.0.6
+//   MARITIME REPORT AUTOPILOT — v8.0.7
+//
+//   [1] THREE MORE KNOWN ADVISORIES — changed upcoming ETA, decreased voyage
+//       number and "away from AIS position" no longer pause the run; Autopilot
+//       clicks "Proceed Anyway". Any other unknown warning still pauses.
+//
+// ========================================================================
+//   v8.0.6 notes (still accurate)
 //
 //   [1] AIS-DISTANCE WARNING MISREAD — classifyAISDistanceWarning() took the
 //       "10%" in the message as the AIS distance (a 40 NM gap became a 320 NM
@@ -212,7 +219,7 @@
 
 (function () {
 
-const VERSION = '8.0.6';
+const VERSION = '8.0.7';
 
 const CONFIG = {
     REQUIRE_BUNKER_DATA: true,
@@ -308,7 +315,11 @@ const CONFIG = {
     ALWAYS_BYPASS_WARNING_PHRASES: [
         'incinerator value is correct',
         'cannot be less than vessel activation date',
-        'voyage number needs an increment'
+        'voyage number needs an increment',
+        // v8.0.7 [1]: 'decre' matches the platform's "decresed" and the correct spelling.
+        'voyage number has decre',
+        'upcoming eta details have changed',
+        'away from ais position'
     ],
 
     // v7.2.5: distance-0 warnings — safe to bypass on any non-At-Sea report.
